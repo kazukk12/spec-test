@@ -48,6 +48,8 @@ Skip proposal for:
 
 ### Stage 2: Implementing Changes
 Track these steps as TODOs and complete them one by one.
+0. **Label tasks** - In `changes/<id>/tasks.md`, label each item as **CC (Claude Code)** or **CX (Codex)**. 
+   CC = cross-cutting, interface skeleton, contract tests. CX = parallelizable implementation & PR.
 1. **Read proposal.md** - Understand what's being built
 2. **Read design.md** (if exists) - Review technical decisions
 3. **Read tasks.md** - Get implementation checklist
@@ -57,11 +59,26 @@ Track these steps as TODOs and complete them one by one.
 7. **Approval gate** - Do not start implementation until the proposal is reviewed and approved
 
 ### Stage 3: Archiving Changes
-After deployment, create separate PR to:
-- Move `changes/[name]/` → `changes/archive/YYYY-MM-DD-[name]/`
-- Update `specs/` if capabilities changed
-- Use `openspec archive <change-id> --skip-specs --yes` for tooling-only changes (always pass the change ID explicitly)
-- Run `openspec validate --strict` to confirm the archived change passes checks
+After successful deployment, **use the CLI to archive** (do not move files manually):
++- Run: `openspec archive <change-id> --yes`  (default: updates `specs/` and moves the change under `changes/archive/`)
++- Only for tooling-only work with no spec updates, use: `openspec archive <change-id> --skip-specs --yes`
++- Validate: `openspec validate --strict`
+
+
+## Roles & Guardrails
+### Claude Code (PLAN/EXECUTE/TEST)
+- Produce: proposal.md, tasks.md, tests/**, test-plan.md, test-report.md
+- MUST NOT: edit `openspec/specs/**`, create PRs
+
+### Codex (REVIEW/PR/ARCHIVE)
+- Produce: PR (with AC checklist & test results), review-notes.md, (option) proposal-delta.md
+- Operate: `/openspec:archive`（リード許可後に実行）
+- MUST NOT: redefine interfaces without updating spec deltas
+- Must verify on each PR:
+- **AC checklist** is fully checked
+- **CI all green** (unit/contract/lint/type/coverage gate)
+- **Spec Drift = none** (diff matches `changes/<id>/specs/**/spec.md`)
+
 
 ## Before Any Task
 
